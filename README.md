@@ -1,0 +1,54 @@
+# Trona dual boot
+
+**Omarchy and LineageOS 18.1 on one Amazon Fire HD 10 (2021).** On a 32 GB KFTRWI, we powered on without USB or a microSD card, saw the Amazon splash, and chose either operating system with the tablet's buttons. A normal restart brought the menu back. Volume Down during startup still opened TWRP.
+
+This is an unofficial research report from **one tablet**. There is no installer, ROM, boot image or flashing procedure here.
+
+> [!WARNING]
+> **A connected cable can hide a discharging tablet.** On our `1441` variant, Omarchy logged `charge=off` with a 5 V / 3 A source. [Another owner reported a flat battery](https://github.com/Cesarus85/omarchy-amazon-fire-hd10/issues/4#issuecomment-8265563304). Linux charging remains unresolved. [Read the battery findings](docs/battery.md) before considering experiments.
+>
+> Android ran with permissive SELinux and unencrypted data. Keep personal accounts and sensitive data off this build. Ordinary system updates could break the shared boot path. A full storage restore has not been tested.
+
+## What worked
+
+| Test on the tablet | Result | Limit |
+| --- | --- | --- |
+| Cold start, no cable or card | Omarchy desktop and LineageOS lock screen or desktop on separate starts | Tested on AB38 |
+| Normal restart | Both directions through the menu, using Volume to select and Power to confirm | Rescue card present for the two-way check |
+| Android persistence | Setup and a two-minute screen timeout survived distinct boots | Dedicated 2 GiB data image |
+| Linux startup on battery | First Wayland session at 20.932 s from Linux entry | USB serial login disabled for that boot |
+| Android hardware | Wi-Fi networks visible, Bluetooth on, rear and front previews worked | AB42 previews with the rescue card inserted and USB logging. Photos, video and pairing untested |
+
+AB numbers identify experiments. They do not refer to Android update slots. AB38 is the strongest standalone test. AB42 is the latest build we tested on both systems.
+
+## How it works
+
+```mermaid
+flowchart TD
+    A["Power on · Amazon splash"] -->|Normal start| B["Local boot menu"]
+    A -->|Volume Down| C["Existing TWRP recovery"]
+    B -->|Choose Omarchy| D["Linux kernel and Omarchy desktop"]
+    B -->|Choose LineageOS| E["Android kernel and early image checks"]
+    E --> F["LineageOS 18.1 · Android 11"]
+    D -.->|Restart| A
+    F -.->|Restart| A
+```
+
+The boot menu loads a new kernel from internal storage. Omarchy keeps its existing filesystem. Android uses files on that filesystem for its system, vendor and persistent data. A computer helped us prepare and observe the experiment. Neither OS needed one to start.
+
+## Where to start
+
+| If you want to… | Read |
+| --- | --- |
+| Diagnose a frozen logo, missing battery or camera reset | [Symptom guide](docs/diagnosis.md) |
+| Understand the storage layout, kernel handoff and recovery limits | [Architecture](docs/architecture.md) |
+| Check how the boot tests and timing comparisons were measured | [Results and measurements](docs/results.md) |
+| Understand the two battery families | [Charging investigation](docs/battery.md) |
+| See what failed and how the human and AI roles differed | [Research diary](docs/lessons.md) |
+| Share observations without uploading private logs | [Reporting guide](CONTRIBUTING.md) |
+
+## Credits
+
+The starting points were [Cesarus85’s native Omarchy port](https://github.com/Cesarus85/omarchy-amazon-fire-hd10) and the [unofficial Trona LineageOS 18.1 release](https://github.com/amazon-oss/releases/releases/tag/lineage-18.1-trona-v0.2). [MultiROM](https://github.com/Tasssadar/multirom/wiki/Introduction) documented Android and Linux multiboot years earlier. We studied how to combine these two Trona systems while keeping the existing recovery and partition layout. We make no claim of worldwide priority.
+
+The tablet owner operated the hardware, chose the goals and checked real behaviour. OpenAI Codex assisted with research, implementation, testing and documentation. These results have yet to be reproduced on a second tablet.
