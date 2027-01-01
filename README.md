@@ -2,7 +2,7 @@
 
 **Omarchy and LineageOS 18.1 on one Amazon Fire HD 10 (2021).** On a 32 GB KFTRWI, we powered on without USB or a microSD card, saw the Amazon splash, and chose either operating system with the tablet's buttons. A normal restart brought the menu back. Volume Down during startup still opened TWRP.
 
-This is an unofficial research report from **one tablet**. There is no installer, ROM, boot image or flashing procedure here.
+This is unofficial research from **one tablet**. The public tools run on a computer. There is no live installer, ROM, boot image or flashing procedure here.
 
 > [!WARNING]
 > **A connected cable can hide a discharging tablet.** On our `1441` variant, Omarchy logged `charge=off` with a 5 V / 3 A source. [Another owner reported a flat battery](https://github.com/Cesarus85/omarchy-amazon-fire-hd10/issues/4#issuecomment-8265563304). Linux charging remains unresolved. [Read the battery findings](docs/battery.md) before considering experiments.
@@ -14,6 +14,18 @@ This is an unofficial research report from **one tablet**. There is no installer
 [**Get Trona Doctor 0.1.0**](trona-doctor.html) · [Instructions and example](docs/doctor.md)
 
 Click **Download raw file** on GitHub, then open the saved HTML file in a browser. Try **Omarchy delay** to see how a tablet can detect a charger while charging is disabled. You can also paste one boot log or select symptoms without a log. The tool works offline and prepares a summary you can review before sharing. It has no connection to the tablet.
+
+## Trona Builder and Installer simulator
+
+[**Download the source**](https://github.com/rolseley/trona-dual-boot/releases/tag/tools-v0.1.0) · [Walkthrough and limits](docs/offline-tools.md) · [Evidence format](docs/manifest.md)
+
+Try both tools without a tablet. Extract the source, open a terminal in the folder containing this README and run the following command with Python 3.11 or newer. On Linux use `python3` if needed.
+
+```sh
+python -B -m trona demo
+```
+
+Builder creates two tiny examples. The simulator shows which files change, what survives an interruption and why restoring only the boot image can leave the two Omarchy checks out of sync. The private reconstruction mode needs historical components and separately verified hashes. No tablet files are included.
 
 ## What worked
 
