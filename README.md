@@ -3,7 +3,7 @@
 > [!CAUTION]
 > **Do not install this dual-boot setup or run hardware experiments until further notice.** We have paused installation work and live testing. The public tools remain available for offline research on a computer.
 >
-> Our Fire HD 10 (2021, KFTRWI, `1441` variant) could no longer stay on during startup after a period of inactivity. [Another 1441 owner reported a flat battery under Linux](https://github.com/Cesarus85/omarchy-amazon-fire-hd10/issues/4#issuecomment-8265563304). **Connecting a charger does not establish that the battery is charging.** We have no current battery measurement on our tablet and cannot confirm a common cause.
+> After a period of inactivity, our Fire HD 10 (2021, KFTRWI, `1441` variant) repeatedly flashed the Amazon logo on a charger. It later [booted LineageOS 18.1 at a reported 1%](docs/battery.md#how-lineageos-started-again). **Charging in Fastboot is still a theory.** Linux charging remains unresolved. [Another 1441 owner reported a flat battery under Linux](https://github.com/Cesarus85/omarchy-amazon-fire-hd10/issues/4#issuecomment-8265563304). We cannot confirm a common cause.
 >
 > [Follow the investigation](https://github.com/rolseley/trona-dual-boot/issues/1) · [Read the battery evidence](docs/battery.md)
 

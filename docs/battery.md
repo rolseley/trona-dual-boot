@@ -7,9 +7,25 @@
 
 ## Startup failure after inactivity
 
-The tablet went unused after the successful dual-boot tests. On the first attempt to use it again, TWRP appeared briefly twice without a visible battery indicator. The screen went black. The dual-boot menu also appeared, then the tablet went dark again. With a charger connected, the Amazon logo flashed for a fraction of a second every 8–10 seconds.
+The tablet went unused after the successful dual-boot tests. On the first attempt to use it again, TWRP appeared briefly twice without a visible battery indicator. The screen went black. The dual-boot menu also appeared, then the tablet went dark again. With a charger connected, the Amazon logo flashed for a fraction of a second every 8–10 seconds, later every 11–14 seconds. Unplugging stopped the flashes immediately.
 
-We have no voltage or battery-current reading from this incident. We cannot confirm whether the tablet stayed fully powered off during storage, whether the battery discharged deeply, or whether the two owners encountered the same fault. The older Linux journal below predates the failure.
+## How LineageOS started again
+
+**Charging in Fastboot is still a theory.** This is one owner's account from a modified tablet with a dual-boot menu and LineageOS already installed. We have no verified recovery procedure. Please do not try to reproduce the failure.
+
+| What the owner did | What the owner saw |
+| --- | --- |
+| Connected a USB-C wall charger through an inline meter | Input rose briefly, then settled near 5 V and 0.1 A (0.5 W) while the logo kept flashing. |
+| After a pause, held **Power + Volume Up** while connecting the charger | The screen displayed `Hacked FASTBOOT Mode`. |
+| Observed the screen and meter again | The Amazon logo stayed visible, and the meter showed about 5 V and 0.5 A. This reading was taken at the logo. We have no separate reading from the Fastboot screen. |
+| Held **Power** to force the tablet off | It restarted and reached the dual-boot menu. |
+| Selected **LineageOS 18.1** | Android booted, showed **1%** and indicated charging. The USB meter then showed about **11 W** of input power. |
+
+The owner sent no Fastboot commands, flashed no firmware and wiped no data. The 1% reading suggests very low charge contributed to the failed starts. It does not explain why the battery ran down or establish that the tablet stayed fully off during storage.
+
+The battery might have gained enough energy during Fastboot or while the logo was visible. The pause may also have allowed battery voltage to recover, or the adapter may have supplied enough power for startup. We measured neither battery current nor cell voltage during those stages. The USB meter includes power used by the screen and processor. The later 11 W reading cannot tell us what happened in Fastboot.
+
+The [other owner's tablet](https://github.com/Cesarus85/omarchy-amazon-fire-hd10/issues/4#issuecomment-8265563304) showed a black screen and briefly appeared on USB as a MediaTek preloader. Our unit reached a visible bootloader screen. We don't know whether the two units had the same fault or whether the same sequence could help an Omarchy-only installation.
 
 ## Earlier evidence and independent report
 

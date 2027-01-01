@@ -3,7 +3,7 @@
 [Overview](../README.md) · [Measurements](results.md) · [Report a finding](../CONTRIBUTING.md)
 
 > [!CAUTION]
-> **Hardware testing is paused.** Please do not install this setup or repeat a failure. Our `1441` tablet began flashing the Amazon logo every 8–10 seconds on a charger after a period of inactivity. The cause remains unknown. [Follow the investigation](https://github.com/rolseley/trona-dual-boot/issues/1).
+> **Hardware testing is paused.** Please do not install this setup or repeat a failure. Our `1441` tablet flashed the Amazon logo repeatedly on a charger and later [booted LineageOS at a reported 1%](battery.md#how-lineageos-started-again). Charging in Fastboot remains unproven. [Follow the investigation](https://github.com/rolseley/trona-dual-boot/issues/1).
 
 This guide helps interpret observations from a tablet you already maintain. Use existing evidence. There is no need to recreate a crash, discharge a battery or change a partition to contribute.
 
