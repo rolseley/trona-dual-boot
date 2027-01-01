@@ -9,6 +9,18 @@ This is unofficial research from **one tablet**. The public tools run on a compu
 >
 > Android ran with permissive SELinux and unencrypted data. Keep personal accounts and sensitive data off this build. Ordinary system updates could break the shared boot path. A full storage restore has not been tested.
 
+## Trona Rescue
+
+[**Download Rescue 0.1.0**](https://github.com/rolseley/trona-dual-boot/releases/tag/rescue-v0.1.0) · [Walkthrough, evidence and limits](docs/rescue.md)
+
+Try a backup and restore on your computer. Extract the source, open a terminal in the folder containing this README and run this with Python 3.11 or newer on Windows or Linux. Use `python3` on Linux if needed.
+
+```sh
+python -B -m trona rescue demo
+```
+
+Rescue copies a tiny invented snapshot, verifies it, restores it into a new folder and detects a damaged copy. For private research it can also check an existing offline AB42 snapshot against a separate trusted record. You need to supply that evidence yourself. **Rescue never connects to or restores a tablet.**
+
 ## Trona Doctor
 
 [**Get Trona Doctor 0.1.0**](trona-doctor.html) · [Instructions and example](docs/doctor.md)

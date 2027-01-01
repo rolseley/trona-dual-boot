@@ -15,4 +15,6 @@ __pycache__/
 reference.json
 inventory.json
 backup.json
+restored.json
+*.pending
 manifest.json

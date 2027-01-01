@@ -225,7 +225,8 @@ class ArchiveTests(unittest.TestCase):
 
 
 class ConsumerTests(unittest.TestCase):
-    def test_external_inputs(self):
+    @staticmethod
+    def example_inputs():
         parts = dict(filesystem=b"12" * 16, profile_id=b"34" * 16, menu=b"menu")
         verifier = bytes([0x12]) * 16 + bytes(48) + bytes([0x34]) * 16
         args = b" systemd.mask=serial-getty@ttyGS0.service"
@@ -262,6 +263,10 @@ class ConsumerTests(unittest.TestCase):
             if os == b"lineage":
                 args.append(b'"$LINEAGE_IMAGE_NAME"')
             script += continuation.join(args) + b' || fail %s-PAYLOAD "$target" || return 1\n' % label
+        return parts, script, verifier
+
+    def test_external_inputs(self):
+        parts, script, verifier = self.example_inputs()
         hardware._file_bindings(parts, script, verifier, b"menu")
         omarchy = b'"$OMARCHY_CMDLINE_BYTES" "$OMARCHY_CMDLINE_SHA"'
         lineage = b'"$LINEAGE_CMDLINE_BYTES" "$LINEAGE_CMDLINE_FILE_SHA"'
