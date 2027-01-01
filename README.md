@@ -9,6 +9,12 @@ This is an unofficial research report from **one tablet**. There is no installer
 >
 > Android ran with permissive SELinux and unencrypted data. Keep personal accounts and sensitive data off this build. Ordinary system updates could break the shared boot path. A full storage restore has not been tested.
 
+## Trona Doctor
+
+[**Get Trona Doctor 0.1.0**](trona-doctor.html) · [Instructions and example](docs/doctor.md)
+
+Click **Download raw file** on GitHub, then open the saved HTML file in a browser. Try **Omarchy delay** to see how a tablet can detect a charger while charging is disabled. You can also paste one boot log or select symptoms without a log. The tool works offline and prepares a summary you can review before sharing. It has no connection to the tablet.
+
 ## What worked
 
 | Test on the tablet | Result | Limit |

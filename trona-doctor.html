@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uvSVuBtFm78r4BUq3n+EnNDhDi3vGSjDFvVOl6yZE7Q=' 'sha256-VQStGcQcW4IpOFi+A84PxkPFelTCx8GcxCKJNN6p5Kc='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trona Doctor · Offline diagnostics</title>
+<style>
+:root{color-scheme:light;--ink:#172e35;--muted:#52666c;--hair:#d1dedc;--brand:#086557;--pale:#e6f4ef;--red:#a63824;--gold:#80500b;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f4f7f6;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,select,textarea{font:inherit;color:inherit}
+button,select,summary{cursor:pointer}
+button,select{min-height:42px}
+button{border:1px solid var(--hair);border-radius:8px;font-size:.9rem;font-weight:650;background:white;padding:9px 14px}
+button:hover,select:hover{border-color:var(--brand);background:#eff8f5}
+button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #337db3;outline-offset:3px}
+svg{display:block;flex:none}
+.wrap{max-width:1176px;padding:0 32px;margin:auto}
+header{background:#fff;border-bottom:1px solid var(--hair)}
+.row,.brand,.top,.tools,.actions,.safe,.empty-step,.findings-head{display:flex;align-items:center;gap:12px}
+.row,.top,.tools,.actions,.findings-head{justify-content:space-between}
+.top{min-height:76px}
+.brand{font-size:1.26rem;font-weight:740;letter-spacing:-.04em}
+.logo{padding:7px;background:var(--brand);border-radius:11px;color:white}
+.safe{font-size:.87rem;font-weight:600;gap:7px;color:var(--brand)}
+.version,.tag,.step,.count,.label{font:600 .75rem/1.3 var(--mono);letter-spacing:.04em}
+.version,.tag,.count{background:#edf2f2;padding:5px 8px;border-radius:6px;color:#425962}
+.version{font-size:.7rem;letter-spacing:.015em}
+h1,h2,h3,p{margin:0}
+.intro{padding:37px 0 26px}
+h1{font-size:clamp(1.95rem,4vw,2.65rem);letter-spacing:-.05em;line-height:1.15;margin-bottom:10px}
+h2{font-size:1.15rem;letter-spacing:-.025em}
+h3{font-size:1rem;letter-spacing:-.01em}
+p,.hint,footer{color:var(--muted)}
+.intro p{max-width:70ch}
+main{padding-bottom:36px}
+.grid{display:grid;grid-template-columns:1fr 1.12fr;gap:22px;align-items:start}
+.panel{background:white;border-radius:15px;border:1px solid var(--hair);box-shadow:0 3px 6px #102f3505;min-width:0}
+.pad{padding:23px}
+.row{margin-bottom:20px;gap:7px;flex-wrap:wrap}
+.step{font-size:.78rem;color:var(--brand);margin-right:8px}
+.quiet{border-color:transparent;background:transparent;color:var(--brand);padding:4px 6px;min-height:32px;font-size:.85rem}
+.primary{display:inline-flex;justify-content:center;align-items:center;gap:10px;background:var(--brand);color:white;border-color:var(--brand);padding:12px 19px}
+.primary:hover{background:#044e43}
+.field{display:block;font-size:.88rem;font-weight:650}
+textarea{display:block;margin:9px 0 6px;width:100%;padding:14px;resize:vertical;font: .84rem/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid #aebfbd;border-radius:9px;background:#fbfcfc;min-height:128px}
+textarea::placeholder{color:#607779}
+.hint,.compact,.summary,details p,.finding p,.empty p,footer,#flash{font-size:.87rem}
+.tools{flex-wrap:wrap;gap:8px}
+.tools .hint{font: .77rem var(--mono)}
+#fileName{font-weight:500;overflow-wrap:anywhere}
+.examples{border-radius:9px;padding:13px 15px;background:#f1f6f5;margin:17px 0}
+.examples .label,.label{text-transform:uppercase;display:block;color:var(--muted);margin:0 0 8px}
+.examples button{flex:1;padding:8px 6px;min-height:40px;font-size:.85rem}
+.example-buttons,.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+details{border-top:1px solid var(--hair);padding:14px 0}
+summary{font-size:.94rem;font-weight:650;line-height:1.7}
+details p{margin:6px 0 12px}
+.options label{font-size:.82rem;font-weight:600;min-width:0}
+select{display:block;width:100%;margin-top:5px;padding:6px;border-radius:7px;background:white;border:1px solid #aebfbd;font-size:.84rem;font-weight:400}
+.actions{margin-top:8px;flex-wrap:wrap}
+#error{background:#fff0eb;padding:11px 14px;border-radius:7px;color:#8b2f1e;font-size:.9rem;margin:6px 0}
+.wait{color:#57696f}
+#empty{padding:9px 5px 7px}
+.empty-step{gap:16px;padding:16px 0;align-items:flex-start}
+.empty-step+.empty-step{border-top:1px solid #e6edeb}
+.square{color:#167264;display:grid;place-items:center;flex:none;width:39px;height:39px;background:var(--pale);border-radius:10px}
+.empty-step p{margin-top:3px}
+.note{background:#fff7e6;border:1px solid #ead8aa;color:#674911;border-radius:10px;padding:14px 16px;font-size:.85rem;margin-top:18px;line-height:1.55}
+.note strong{display:block;margin-bottom:3px}
+#results{scroll-margin:20px}
+#results:focus{outline:none}
+#source{color:var(--brand);font-weight:650}
+#owner{margin-top:8px;overflow-wrap:anywhere}
+#totals{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.priority{--tone:var(--red);--paper:#fff1ec}
+.review{--tone:var(--gold);--paper:#fff5da}
+.observed{--tone:var(--brand);--paper:var(--pale)}
+.count,.tag{color:var(--tone);background:var(--paper)}
+.finding{border-top:1px solid var(--hair);padding:15px 0}
+.finding p{margin-top:5px;color:#344d54}
+.finding p:last-child{color:var(--muted)}
+.findings-head{align-items:flex-start;gap:9px;justify-content:flex-start}
+.tag{font-size:.69rem;margin-top:2px;white-space:nowrap;letter-spacing:.01em}
+#share{margin-top:8px}
+#copy{width:100%;margin-top:8px}
+#flash{color:var(--brand);margin-top:6px}
+footer{padding:22px 0}
+footer details{border:0;padding:0}
+footer p{max-width:86ch}
+code{font: .88em var(--mono);overflow-wrap:anywhere}
+[hidden]{display:none!important}
+noscript{display:block;padding:18px;background:#fff0eb;color:#802c1d}
+@media(min-width:851px) and (max-height:850px){
+  .top{min-height:60px}.intro{padding:18px 0}.intro p{max-width:95ch}h1{font-size:2rem;margin-bottom:5px}
+  .pad{padding:18px}.row{margin-bottom:10px}#log{height:128px}.examples{padding:9px 13px;margin:12px 0}
+  details{padding:10px 0}.actions{margin-top:5px}.empty-step{padding:12px 0}.note{margin-top:12px}
+}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.wrap{max-width:650px;padding:0 18px}.intro{padding:26px 0 20px}.top{min-height:65px}.pad{padding:18px}.brand{gap:8px;font-size:1.1rem}.safe{font-size:.78rem}.grid{gap:16px}.actions .primary{flex:1}.row{margin-bottom:13px}}
+@media(max-width:480px){.version{display:none}.safe span{display:none}.options{grid-template-columns:1fr}.findings-head{flex-wrap:wrap}.intro p{font-size:.94rem}.brand,.top{gap:7px}.wrap{padding:0 13px}.example-buttons{gap:6px}.pad{padding:15px}.examples{padding:12px}.tools{gap:4px}.tools .hint{font-size:.71rem}}
+@media print{header,.intro,#input,#empty,footer,button,#share,#flash,#pending{display:none}.grid{display:block}.finding{break-inside:avoid}.panel{box-shadow:none}.wrap{padding:0}body{background:white}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div class="brand">
+      <svg class="logo" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="4" y="2" width="16" height="20" rx="3"/><path d="M1 12h6l2-4 4 8 2-4h8"/>
+      </svg>
+      Trona Doctor <span class="version">v0.1.0</span>
+    </div>
+    <div class="safe">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+        <path d="M6 9V6a4 4 0 0 1 8 0v3M10 12v3"/><rect x="3.5" y="9" width="13" height="9" rx="2"/>
+      </svg>
+      Offline <span>· Read only</span>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <h1>What happened during boot?</h1>
+    <p>Check a Fire HD 10 (2021) log for charging risks, startup delays and driver issues. Everything runs in this tab. No tablet connection needed.</p>
+  </div>
+  <noscript>This offline tool requires JavaScript. Open the original HTML file in a current browser.</noscript>
+  <div class="grid">
+    <section id="input" class="panel pad" aria-labelledby="inputTitle">
+      <div class="row"><h2 id="inputTitle"><span class="step">01</span>Boot evidence</h2><button class="quiet" id="clear" type="button">Clear all</button></div>
+      <label class="field" for="log">Paste a log from one boot</label>
+      <textarea id="log" rows="7" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" translate="no" placeholder="Paste journal, kernel or Android text here…&#10;&#10;No log? Add observations below." aria-describedby="hint"></textarea>
+      <div class="tools">
+        <input type="file" id="file" accept=".txt,.log,.jsonl,.ndjson,text/plain" hidden>
+        <button id="choose" type="button">Open text file</button>
+        <span class="hint" id="hint">UTF-8 · up to 4 MiB</span>
+      </div>
+      <div id="fileName" role="status" class="hint"></div>
+      <div class="examples">
+        <span class="label">Try a synthetic example</span>
+        <div class="example-buttons"><button id="linux" type="button">Omarchy delay</button><button id="android" type="button">LineageOS boot</button></div>
+      </div>
+      <details id="manual">
+        <summary>Add observations without a log</summary>
+        <p>Use what you already know. Leave uncertain fields blank. Examples and new files reset these choices.</p>
+        <div class="options">
+          <label>Device<select id="device"><option value="">Unknown</option><option value="trona">KFTRWI / Trona</option><option value="other">Another model</option></select></label>
+          <label>Battery family<select id="family"><option value="">Unknown</option><option>1441</option><option>1456</option><option value="other">Other family</option></select></label>
+          <label>Power symptom<select id="power"><option value="">Unknown</option><option value="falling">Falling while plugged in</option><option value="absent">No battery supply</option><option value="off">Off while plugged in</option><option value="shutdown">Stops when unplugged</option></select></label>
+          <label>Desktop startup<select id="desktop"><option value="">Unknown</option><option value="host">Needed USB host</option><option value="standalone">Worked unplugged</option></select></label>
+          <label>Platform table<select id="table"><option value="">Unknown</option><option value="missing">Missing fields</option><option value="present">Fields present</option></select></label>
+          <label>Storage or setup<select id="layout"><option value="">Unknown</option><option value="other">Different layout</option><option value="reset">Setup repeats</option><option value="persist">Setup persisted</option></select></label>
+        </div>
+      </details>
+      <div id="error" role="alert" hidden></div>
+      <div class="actions">
+        <button type="button" class="primary" id="run">Analyse evidence
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg>
+        </button>
+        <span class="hint">No uploads</span>
+      </div>
+    </section>
+    <section class="panel pad" id="results" aria-labelledby="reportTitle" tabindex="-1">
+      <div class="row"><h2 id="reportTitle"><span class="step">02</span>Diagnostic report</h2><span class="version wait" id="pending" role="status">Waiting for input</span></div>
+      <div class="empty" id="empty">
+        <div class="empty-step">
+          <div class="square"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="18" height="12" rx="2"/><path d="M23 10v4M6 10v4M10 10v4"/></svg></div>
+          <div><h3>Power and battery</h3><p>Distinguish a connected source from charging. Check battery family and gauge clues.</p></div>
+        </div>
+        <div class="empty-step">
+          <div class="square"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M12 14l3-4M9 2h6M12 2v4M18 8l2-2"/></svg></div>
+          <div><h3>Boot and login timing</h3><p>Measure the wait for a graphical session, button readiness or Android image checks.</p></div>
+        </div>
+        <div class="empty-step">
+          <div class="square"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></div>
+          <div><h3>Drivers and storage</h3><p>Spot known camera, bus and mount errors. Compare the observed layout with the study.</p></div>
+        </div>
+        <div class="note"><strong>Before collecting more evidence</strong>If charging is uncertain, stop while the tablet still has power. Use existing logs. Never drain the battery or reproduce a crash for this check.</div>
+      </div>
+      <div id="report" hidden>
+        <p id="source" class="summary"></p>
+        <p id="owner" class="summary" hidden></p>
+        <div id="totals"></div>
+        <div id="findings"></div>
+        <div class="note"><strong>Limits of this report</strong><span id="limits"></span></div>
+        <details id="share">
+          <summary>Review the GitHub summary</summary>
+          <p>Only findings, categories and measurements are included. Check the text before sharing it publicly. Nothing is posted automatically.</p>
+          <label for="output" class="field">Markdown summary</label>
+          <textarea id="output" rows="9" readonly spellcheck="false" autocomplete="off"></textarea>
+          <button type="button" class="primary" id="copy">Copy summary</button>
+          <div id="flash" role="status"></div>
+        </details>
+      </div>
+    </section>
+  </div>
+  <footer>
+    <details>
+      <summary>Supported inputs and privacy</summary>
+      <p>Use one UTF-8 excerpt from a single boot. Timings need ordered seconds since startup, such as <code>[ 19.601]</code>, or one journal JSON object per line with a boot ID, monotonic timestamp and message. Android properties and Linux mount rows are also recognised. A screenshot, binary journal or raw device tree will not work.</p>
+      <p>The report covers selected markers only. Unknowns stay unknown. Family labels refer to the hardware study. This tool cannot measure battery current, fix a tablet or validate installation safety.</p>
+      <p>No network requests, telemetry or saved history. Your browser, extensions or clipboard manager may retain data. Use a trusted browser and clear the fields after use. Share only the reviewed summary, never a raw log.</p>
+    </details>
+  </footer>
+</main>
+<script id="analysis">
+"use strict";
+// This engine has no DOM, file or network access. Only bounded measurements
+// and fixed phrases cross the boundary into the report.
+const LIMIT = 4 * 1024 * 1024;
+const samples = {
+  linux: [
+    '# Trona Doctor synthetic example',
+    'Model: KFTRWI',
+    'productid2: 1441',
+    '[   2.100] kernel: Kernel command line: quiet',
+    "[  11.400] modprobe: could not insert 'trona_battery': No such device",
+    '[  19.601] systemd[1]: Started Trona native Omarchy desktop.',
+    '[  88.967] trona-standby: Desktop did not become ready',
+    '[ 108.164] kernel: Trona USB sink: source=3000 mA/5000 mV, input=1500 mA, charge=off (900 mA cap)',
+    '[ 153.200] NetworkManager: device (usb0): carrier: link connected',
+    "[ 154.002] systemd-logind: New session 's1' of user demo with class 'user' and type 'wayland'."
+  ].join('\n'),
+  android: [
+    '# Trona Doctor synthetic example',
+    '[ro.product.device]: [trona]',
+    '[  1.500] TRONA-SELECTOR stage=MENU target=none',
+    '[  3.537] TRONA-SELECTOR stage=KEYPAD-READY target=none',
+    '[  8.048] TRONA-SELECTOR stage=SELECT target=lineage',
+    '[ 12.212] TRONA-SELECTOR stage=GO target=lineage',
+    '[ 12.268] kexec_core: Starting new kernel',
+    '[  1.237] AB40 FULL SYSTEM BEGIN',
+    '[ 16.475] AB40 FULL SYSTEM OK',
+    '[ 18.203] AB40 FULL VENDOR OK',
+    '[init.svc.fuelgauged]: [running]',
+    '[sys.boot_completed]: [1]',
+    '/dev/block/loop0 / ext4 ro,seclabel 0 0',
+    '/dev/block/loop1 /vendor ext4 ro,seclabel 0 0',
+    '/dev/block/loop2 /data ext4 rw,seclabel 0 0',
+    '/dev/block/loop3 /cache ext4 rw,seclabel 0 0',
+    'rt551x: not find rt5518-irq'
+  ].join('\n')
+};
+
+const inputError = 'Use a single UTF-8 text log or journal JSON lines. Binary, malformed and mixed formats are unsupported.';
+const mixedError = 'Possible mixed boots or reversed timestamps. Use one boot in time order. Analyse separate logs individually.';
+const sizeError = 'Choose a smaller excerpt. Limits are 4 MiB, 100,000 lines and 65,536 characters per line.';
+const noEvidence = 'No supported evidence found. Choose an observation or try a single-boot log with supported markers.';
+
+function parseLog(text) {
+  if (text.length > LIMIT || new TextEncoder().encode(text).length > LIMIT) return {error:sizeError};
+  if (/[\x00-\x08\x0e-\x1a\x1c-\x1f\ufffd]/.test(text)) return {error:inputError};
+  const rows = text.split(/\r\n?|\n/, 100001);
+  if (rows.length > 100000) return {error:sizeError};
+  const state = {
+    family:new Set(), board:new Set(), charge:new Set(), mask:new Set(), gauge:new Set(),
+    events:new Map(), mounts:new Map(), signals:new Set(), bootIds:new Set(), samples:false,
+    starts:0, banners:0, handoffs:0, builds:new Set(), tokens:new Set(), targets:new Set(),
+    stages:[], stopping:false, stopped:false, source:null, skipped:false, format:null, previous:{selector:null,target:null}
+  };
+  for (let raw of rows) {
+    if (raw.length > 65536) return {error:sizeError};
+    raw=raw.trim();
+    if (!raw) continue;
+    if (state.stopped) return {error:mixedError};
+    if (raw==='# Trona Doctor synthetic example') { state.samples=true; continue; }
+    const first=state.format===null;
+    const json=raw.startsWith('{');
+    if (state.format!==null && json!==state.format) return {error:inputError};
+    state.format=json;
+    let message=raw, time=null;
+    if (json) {
+      let j;
+      try { j=JSON.parse(raw); } catch { return {error:inputError}; }
+      // Journal exports use literal keys. Reject ambiguous duplicate fields.
+      const seen=new Set();
+      for (const [field,colon] of raw.matchAll(/"(?:\\.|[^"\\])*"(\s*:)?/g)) {
+        if (!colon) continue;
+        const key=field.slice(1,-colon.length-1);
+        if (key.includes('\\') || seen.has(key)) return {error:inputError};
+        seen.add(key);
+      }
+      if (typeof j._BOOT_ID!=='string' || !/^[a-f0-9]{32}$/i.test(j._BOOT_ID) ||
+          typeof j.__MONOTONIC_TIMESTAMP!=='string' || !/^\d{1,15}$/.test(j.__MONOTONIC_TIMESTAMP)) return {error:inputError};
+      state.bootIds.add(j._BOOT_ID.toLowerCase());
+      if (state.bootIds.size>1) return {error:mixedError};
+      time=Number(j.__MONOTONIC_TIMESTAMP)/1e6;
+      if (typeof j.MESSAGE!=='string' || /[\r\n\x00]/.test(j.MESSAGE)) {
+        state.skipped=true;
+        message='';
+      } else message=j.MESSAGE;
+    } else {
+      if (/^\[\s*(?:$|[\[\]{"]|(?:true|false|null|-?\d+(?:\.\d+)?(?:e[+-]?\d+)?)\s*(?:,|\]$|$))/i.test(raw)) return {error:inputError};
+      const stamp=raw.match(/^(?:\[\s*(\d{1,9}\.\d{1,9})\]|\+?(\d{1,9}\.\d{1,9}))\s+/);
+      if (stamp) { time=Number(stamp[1]||stamp[2]); message=raw.slice(stamp[0].length); }
+    }
+    if (/(?:^|\s)--\s*Reboot\s*--/i.test(message)) return {error:mixedError};
+    if (/--\s*Boot\s+/i.test(message)) {
+      const header=message.match(/^--\s*Boot\s+([a-f0-9]{32})\s*--$/i);
+      if (!first || !header || json) return {error:mixedError};
+      state.bootIds.add(header[1].toLowerCase());
+      continue;
+    }
+    for (const id of message.matchAll(/\b_?BOOT[ _-]?ID["']?\s*[:=]\s*["']?([a-f0-9-]{32,36})\b/ig)) {
+      state.bootIds.add(id[1].replace(/-/g,'').toLowerCase());
+    }
+    for (const build of message.matchAll(/\b(AB\d{2}) FULL (?:SYSTEM BEGIN|SYSTEM OK|VENDOR OK)\b/g)) state.builds.add(build[1]);
+    if (message.includes('TRONA-SELECTOR')) {
+      for (const token of message.matchAll(/\btoken=(\S+)/g)) state.tokens.add(token[1]);
+    }
+    if (state.bootIds.size>1 || state.builds.size>1 || state.tokens.size>1) return {error:mixedError};
+    state.stopped=/\breboot:\s*(?:Restarting system|Power down|System halted)\b/i.test(message);
+    // A shutdown announcement may still be followed by service stop logs.
+    if (/\b(?:System is |systemd-shutdown(?:\[\d+\])?:\s*)(?:rebooting|powering (?:down|off)|shutting down|halting)\b|\bReached target (?:System )?(?:Reboot|Shutdown|Power Off|Halt)\b/i.test(message)) state.stopping=true;
+    const kernelStart=/\bBooting Linux on physical CPU\b/i.test(message);
+    const banner=/\bLinux version \d+\./.test(message);
+    if ((kernelStart || banner) && (state.stopping || state.stages.includes('target') || state.banners)) return {error:mixedError};
+    if (kernelStart && ++state.starts>1) return {error:mixedError};
+    if (banner) state.banners++;
+    // Compare times only within one contiguous set of milestones per stage.
+    // Saved selector output may precede or follow the target excerpt.
+    const handoff=message.includes('kexec_core: Starting new kernel');
+    const selector=message.includes('TRONA-SELECTOR');
+    const clock=handoff || selector ? 'selector' : 'target';
+    if (selector) {
+      for (const match of message.matchAll(/\btarget=(\S+)/g)) {
+        if (match[1]!=='none') state.targets.add(match[1]);
+      }
+    }
+    const desktop=message.includes('Started Trona native Omarchy desktop') || isSession(message);
+    const android=/\bAB\d{2} FULL (?:SYSTEM BEGIN|SYSTEM OK|VENDOR OK)\b|^\[(?:sys\.boot_completed|init\.svc\.fuelgauged)\]:/.test(message);
+    if (desktop) state.targets.add('omarchy');
+    if (android) state.targets.add('lineage');
+    if (state.targets.size>1) return {error:mixedError};
+    if (clock==='selector' || desktop || android) {
+      if (state.stopping) return {error:mixedError};
+      if (state.stages[state.stages.length-1]!==clock) state.stages.push(clock);
+      if (state.stages.length>2 || (selector && state.handoffs)) return {error:mixedError};
+    }
+    if (time!==null && state.previous[clock]!==null && time<state.previous[clock]) return {error:mixedError};
+    if (time!==null) state.previous[clock]=time;
+    if (handoff && ++state.handoffs>1) return {error:mixedError};
+    // Even an out-of-range timestamp matters for ordering. Never publish it.
+    scan(state,message,time>604800 ? null : time);
+  }
+  return state;
+}
+
+function isSession(line) { return /New session .{0,240}type ['"]wayland['"]/i.test(line); }
+
+function scan(s, line, time) {
+  const mark = name => s.signals.add(name);
+  function event(name) {
+    // Absence, duplicate hits and un-timed hits must not yield a duration.
+    s.events.set(name, s.events.has(name) ? null : time);
+  }
+  for (const family of line.matchAll(/\bproductid2(?:\/value)?\s*[:=]\s*(?:0x)?([a-f0-9]{4})[a-f0-9]*\b/ig)) {
+    s.family.add(['1441','1456'].includes(family[1]) ? family[1] : 'other');
+  }
+  const board=line.match(/^(?:\[ro\.product\.(?:device|model)\]: \[([^\]]+)\]|(?:(?:Machine )?model|ro\.product\.(?:device|model))\s*[:=]\s*(.+))$/i);
+  if (board) s.board.add(/^(?:trona|KFTRWI|amazon,trona)$/i.test((board[1]||board[2]).trim()) ? 'trona' : 'other');
+  if (/^compatible\s*[:=]\s*amazon,trona$/i.test(line)) s.board.add('trona');
+
+  const source=line.match(/Trona USB sink:\s*source=(\d{1,5})\s*mA\/(\d{1,5})\s*mV,\s*input=(\d{1,5})\s*mA,\s*charge=(on|off)\b/i);
+  if (source) {
+    const [,amps,volts,limit,mode]=source;
+    if (+amps>0 && +volts>0 && +amps<=5000 && +volts<=24000 && +limit<=5000) {
+      if (s.source && (s.source[0]!==+amps || s.source[1]!==+volts || s.source[2]!==+limit)) mark('varied');
+      s.charge.add(mode.toLowerCase());
+      if (!s.source || mode.toLowerCase()==='off') s.source=[+amps,+volts,+limit];
+    } else if (+amps===0 || +volts===0) mark('noSupply');
+    else mark('invalidSupply');
+  } else if (/\bcharge=off\b/i.test(line)) mark('off');
+  if (/could not insert ['"]?trona_battery\b/i.test(line)) mark('module');
+  if (/trona-battery\.service: (?:failed|main process exited|scheduled restart)/i.test(line)) mark('service');
+  if (/\bBAT0[ :]+(?:missing|absent|not found|no such file)|\b(?:no|missing) BAT0\b/i.test(line)) mark('noBat');
+  const gauge=line.match(/^\[init\.svc\.fuelgauged\]: \[(running|stopped|restarting)\]$/);
+  if (gauge) s.gauge.add(gauge[1]);
+
+  if (/Kernel command line:/.test(line) && line.split(/\s+/).includes('systemd.mask=serial-getty@ttyGS0.service')) s.mask.add(true);
+  if (/^USB_SERIAL_MASK_REQUESTED (True|False)$/.test(line)) s.mask.add(line.endsWith('True'));
+  if (line.includes('Started Trona native Omarchy desktop')) event('desktop');
+  if (isSession(line)) event('wayland');
+  if (line.includes('Started Serial Getty on ttyGS0')) mark('getty');
+  if (line.includes('Desktop did not become ready')) mark('timeout');
+  if (/\busb0\)?: carrier: link connected/i.test(line)) event('usb');
+  if (line.includes('TRONA-SELECTOR')) {
+    if (/\bstage=MENU\b/.test(line)) event('menu');
+    if (/\bstage=KEYPAD-READY\b/.test(line)) event('keys');
+    if (/\bstage=SELECT\b/.test(line)) event('select');
+    if (/\bstage=GO\b/.test(line)) {
+      if (!s.events.has('select') || s.signals.has('go')) mark('dispatchOrder');
+      mark('go');
+      mark('dispatch');
+    }
+  }
+  if (line.includes('kexec_core: Starting new kernel')) event('handoff');
+  if (line.includes('EXECUTE ARMED')) mark('dispatch');
+  if (line.includes('VERIFY FAILED')) mark('verify');
+  if (/\bAB\d{2} FULL SYSTEM BEGIN\b/.test(line)) event('begin');
+  if (/\bAB\d{2} FULL SYSTEM OK\b/.test(line)) event('system');
+  if (/\bAB\d{2} FULL VENDOR OK\b/.test(line)) event('vendor');
+  if (/^\[sys\.boot_completed\]: \[1\]$/.test(line)) mark('complete');
+  if (/PC is at acquire_bwl_ctrl\b|\bpc\s*:\s*acquire_bwl_ctrl\b/i.test(line)) mark('bandwidth');
+  if (/not find rt5518-irq|rt5518_hw_irq_init failed/i.test(line)) mark('irq');
+  if (/fail to get physical address of vpu binary/i.test(line)) mark('vpu');
+  if (/\bi2c[\w -]{0,80}(?:time\s*out|timed out)/i.test(line)) mark('bus');
+  if (/\b(?:missing|failed to (?:find|read)|cannot find).{0,80}\bplat_dbg_info|plat_dbg_info.{0,80}(?:missing|not found)/i.test(line)) mark('table');
+  if (/fstab\.mt8183.{0,70}(?:not found|no such|missing)|(?:fail(?:ed)?|cannot|unable).{0,50}fstab\.mt8183/i.test(line)) mark('fstab');
+  if (/Failed to mount ['"]?\/(?:data|system_root|vendor|cache)(?=['"\s]|$)/i.test(line)) mark('mountFail');
+  if (/EXT4-fs (?:error|warning)|I\/O error, dev mmcblk|journal (?:has )?aborted/i.test(line)) mark('storageError');
+  const mount=line.match(/^(\S+)\s+(\/|\/system|\/vendor|\/data|\/cache)\s+([a-z0-9_]+)\s+(\S+)\s+[0-9]+\s+[0-9]+$/);
+  if (mount) {
+    const [,device,target,fs,flags]=mount;
+    // Ignore pseudo roots that tell us nothing about the Android layout.
+    if (target==='/' && !device.startsWith('/dev/')) return;
+    const slot=({'/':0,'/system':0,'/vendor':1,'/data':2,'/cache':3})[target];
+    const mode=flags.split(',');
+    const ok=(device==='/dev/block/loop'+slot || device==='/dev/loop'+slot) && fs==='ext4'
+      && mode.includes(slot<2?'ro':'rw') && !mode.includes(slot<2?'rw':'ro');
+    if (s.mounts.has(slot)) mark('multiMount');
+    s.mounts.set(slot,ok);
+  }
+}
+
+// Manual values are handled as enums. Never include a user-supplied string
+// (even a filename or error message) in the returned object.
+function analyse(text, options={}) {
+  const s=parseLog(text);
+  if (s.error) return s;
+  const recognised=s.board.size+s.family.size+s.signals.size+s.mask.size+s.gauge.size+s.charge.size+s.events.size+s.mounts.size;
+  const manual = [];
+  if (options.device==='trona' || options.device==='other') {
+    s.board.add(options.device);
+    manual.push(options.device==='trona'?'KFTRWI / Trona':'Other device');
+  }
+  if (['1441','1456','other'].includes(options.family)) {
+    s.family.add(options.family);
+    manual.push(options.family==='other'?'Other battery family':options.family==='1441'?'1441 family':'1456 family');
+  }
+  const flags=[
+    ['power','falling','Capacity falling while plugged in'],
+    ['power','absent','Missing battery supply'],
+    ['power','off','Charging reported off while plugged in'],
+    ['power','shutdown','Tablet shuts down when unplugged'],
+    ['desktop','host','Only a USB host released login'],
+    ['desktop','standalone','Desktop observed unplugged'],
+    ['table','missing','Platform table fields missing'],
+    ['table','present','Platform fields observed'],
+    ['layout','other','Different storage layout'],
+    ['layout','reset','Setup repeats after restart'],
+    ['layout','persist','Setup persisted across boots']
+  ];
+  for (const [field,key,title] of flags) if (options[field]===key) manual.push(title);
+  const has = key=>s.signals.has(key);
+  const e=s.events;
+  if (!recognised && !manual.length) return {error:noEvidence};
+  const cards=[];
+  const add=(level,title,detail,action)=>cards.push({level,title,detail,action});
+  const urgent=(...args)=>add('priority',...args);
+  const flag=(...args)=>add('review',...args);
+  const fact=(...args)=>add('observed',...args);
+  const seconds=n=>n.toFixed(3)+' s';
+  const powerAdvice='If this is current, end the test while a normal shutdown is possible. Do not rely on USB power or change the charging policy.';
+  const conflict=s.board.size>1 || s.family.size>1 || s.mask.size>1 ||
+    (options.power==='off' && s.charge.has('on')) ||
+    (has('table') && options.table==='present') ||
+    (options.layout==='other' && s.mounts.size===4 && [...s.mounts.values()].every(Boolean));
+  if (conflict) flag('Conflicting evidence','Device, boot or hardware observations disagree.','Check one device and one boot before interpreting the other findings.');
+  if (s.board.size===1 && s.board.has('trona')) fact('Trona model marker','KFTRWI or Trona was identified.','A model name alone cannot establish compatibility.');
+  else if (s.board.has('other')) flag('Unconfirmed device','A different model marker appears.','The comparisons here refer only to the KFTRWI study.');
+  if (s.family.size===1) {
+    if (s.family.has('1441')) flag('1441 family · NVT / ATL','The upstream Linux driver revision in the study checks for 1456. The firmware profiles differ.','Check for missing battery telemetry. Never substitute a different family or force charging.');
+    else if (s.family.has('1456')) fact('1456 family · SCUD / CosMX','This prefix matches the driver check in the study.','The label does not establish pack identity, current flow or driver health.');
+    else flag('Other battery family','This prefix is outside the two profile sets compared here.','Keep the complete identifier private.');
+  }
+  if (options.power==='falling') urgent('Falling capacity','You observed capacity falling while connected.',powerAdvice);
+  if (options.power==='off') urgent('Charging reported off','You observed a connected supply with charging disabled.',powerAdvice);
+  if (options.power==='shutdown') flag('Shutdown after unplugging','You observed the tablet stop when USB power disappeared.','Check existing gauge and vendor mount evidence. Do not repeat the shutdown to diagnose it.');
+  if (has('module') || has('service') || has('noBat') || options.power==='absent') {
+    const reasons=[];
+    if (has('module')) reasons.push('Battery module insertion failed.');
+    if (has('service')) reasons.push('A battery service failure or restart was logged.');
+    if (has('noBat') || options.power==='absent') reasons.push('Missing BAT0 or battery supply reported.');
+    urgent('Battery telemetry at risk',reasons.join(' '),powerAdvice);
+  }
+  if (s.source) {
+    const [amps,volts,limit]=s.source;
+    const detail='Source advertised '+amps+' mA at '+volts+' mV, input limit '+limit+' mA. These values do not measure battery current.';
+    if (s.charge.has('off')) urgent('Recorded charge=off with a source',detail+(s.charge.has('on')?' Both on and off were logged.':''),powerAdvice);
+    else fact('Recorded charge=on',detail,'The policy flag alone cannot establish net charging.');
+  }
+  if (has('varied') || (s.source && has('noSupply'))) flag('Supply or limit varied','Several source or input readings appeared. The displayed reading is one sample, prioritising charge=off.','Check the sequence and the connection state privately.');
+  if (has('off')) flag('Charging disabled in a log entry','A charge=off marker lacked usable supply context.','Check whether a source was connected during that entry.');
+  if (has('noSupply') && !s.source) fact('No positive USB supply in the sample','A source reading was zero.','An off state without a source cannot diagnose charging failure.');
+  if (has('invalidSupply')) flag('Unexpected source values','A supply reading was outside the supported range.','Check units and the original source privately.');
+  if (s.gauge.size) {
+    const running=s.gauge.has('running');
+    if (s.gauge.size>1) flag('Gauge state changed','Several fuelgauged states appeared.','Review them in sequence.');
+    else if (running) fact('Gauge service running','Android reported fuelgauged running.','This cannot verify Linux charging.');
+    else flag('Gauge service unavailable',s.gauge.has('stopped')?'Android reported fuelgauged stopped.':'Android reported fuelgauged restarting.','Compare the actual mounted vendor image with the intended one.');
+  }
+
+  if (s.mask.size===1) fact('USB serial login',s.mask.has(true)?'A boot-local serial login mask was requested.':'The captured arguments did not request the serial login mask.','This setting alone does not establish desktop readiness.');
+  if (has('getty')) fact('Serial login started','Linux reported the ttyGS0 login service starting.','Compare this with the local session timeline.');
+  if (options.desktop==='host' || has('timeout')) flag('Possible USB-dependent login',
+    options.desktop==='host'?'You observed a desktop only after connecting a USB host.':'The desktop readiness check timed out.',
+    'Compare the first graphical session with USB host activity and the serial login service. A wall charger is a different control.');
+  if (options.desktop==='standalone') fact('Desktop on battery','You observed an unplugged desktop.','This does not test the charging path.');
+  if (e.has('usb')) fact('USB network link','A usb0 carrier event was logged.','This suggests USB host activity. Charging remains unknown.');
+  function span(keys) {
+    const stamps=keys.map(key=>e.get(key));
+    if (stamps.some((v,i)=>!Number.isFinite(v) || (i>0 && v<stamps[i-1]))) return null;
+    return stamps[stamps.length-1]-stamps[0];
+  }
+  if (e.has('desktop') || e.has('wayland')) {
+    const gap=span(['desktop','wayland']);
+    if (gap===null) flag('Incomplete desktop timing','Service and Wayland events need unique ordered timestamps.','A started service alone cannot prove a usable desktop.');
+    else {
+      const detail='Service at '+seconds(e.get('desktop'))+', Wayland at '+seconds(e.get('wayland'))+'. Gap '+seconds(gap)+'.';
+      if (gap>=30) {
+        const usb=e.get('usb');
+        const near=Number.isFinite(usb) && e.get('wayland')>=usb && e.get('wayland')-usb<=5 && usb>=e.get('desktop');
+        flag('Delayed graphical session',detail+(near?' A usb0 link preceded Wayland by at most five seconds.':''),'Compare USB host timing and serial login across existing boots. Correlation alone cannot establish the cause.');
+      } else fact('Graphical session timing',detail,'A Wayland event alone cannot confirm touch response.');
+    }
+  }
+  for (const [names,label] of [
+    [['menu','keys'],'Menu to keypad ready'],
+    [['select','handoff'],'Selection to kernel handoff'],
+    [['begin','system','vendor'],'Android image verification']
+  ]) {
+    if (!names.some(n=>e.has(n))) continue;
+    const delta=names[0]==='select' && has('dispatchOrder') ? null : span(names);
+    if (delta===null) flag(label,'Incomplete, duplicate or unordered markers.','No duration calculated.');
+    else fact(label,seconds(delta)+' on one stage clock.','Keep selector and target times separate.');
+  }
+  if (has('dispatch') || e.has('handoff')) fact('Selector activity','Dispatch or kernel handoff was logged.','Check for fresh target evidence before claiming startup.');
+  if (has('verify')) flag('Image verification failed','A verification failure was reported.','Keep the rejection intact. Check the expected build and file integrity offline.');
+  if (has('complete')) fact('Android completion marker','Android reported boot completion.','Check that the marker is fresh and the screen responds.');
+  if (has('bandwidth')) flag('Memory bandwidth fault clue','The trace names acquire_bwl_ctrl at the program counter.','Compare the four platform table properties with a working boot of this unit. The trace alone cannot identify the cause.');
+  if (has('table') || options.table==='missing') flag('Missing platform table evidence','At least one platform table field was reported missing.','Compare the board-specific property names in the chosen node privately. Never copy addresses from another unit.');
+  if (options.table==='present' && !has('table')) fact('Platform fields observed','You reported the platform fields present.','Presence alone cannot validate bounds or mappings.');
+  if (has('bus')) flag('I²C timeout','A bus timeout was recorded.','Compare pin states and responding clients with a working boot of the same board.');
+  if (has('irq')) flag('Audio IRQ warning','The RT5518 interrupt lookup failed.','Playback and microphone behaviour require separate evidence.');
+  if (has('vpu')) flag('VPU firmware warning','A video processor binary address lookup failed.','This warning alone cannot prove a video failure.');
+  if (has('fstab')) flag('Android mount configuration','A lookup for fstab.mt8183 failed.','Compare hardware identity and mount configuration with the direct boot.');
+  if (has('mountFail')) flag('Mount failure','A mount failure was logged.','Check the expected layout. A recovery error alone is no reason to wipe or format.');
+  if (has('storageError')) urgent('Storage error or warning','The log contains a filesystem warning, aborted journal or storage I/O failure.','Stop write experiments and preserve existing backups. This report cannot diagnose media health.');
+  if (has('multiMount')) flag('Mount conflict','More than one entry describes a storage role.','Check the mount namespace and observe one snapshot only.');
+  else if (s.mounts.size) {
+    if ([...s.mounts.values()].includes(false)) flag('Layout differs from the study','At least one mount differs in device, mode or filesystem.','This may be normal on another configuration. Do not change the partitions.');
+    else if (s.mounts.size===4 && options.layout!=='other') fact('Expected mount pattern','All four expected loop devices, modes and ext4 mounts appear.','This cannot verify backing files, free space, persistence or compatibility.');
+    else if (s.mounts.size<4) flag('Partial storage evidence','Only part of the four-mount pattern appears.','Missing lines do not prove a missing mount.');
+  }
+  if (options.layout==='other') flag('Different layout reported','You observed a different layout.','Do not reuse partition numbers from the study.');
+  if (options.layout==='reset') flag('Setup repeats','You observed setup returning after restart.','Compare the actual data backing file and a harmless preference across distinct boots.');
+  if (options.layout==='persist') fact('Persistence observed','You observed retained setup after a restart.','This does not establish update safety.');
+  if (s.skipped) flag('Journal messages skipped','Some messages were binary, multiline or unavailable.','Treat this excerpt as incomplete.');
+  if (text.trim() && !recognised) flag('No supported log markers','Only the manual observations could be used.','Check the input format before drawing conclusions.');
+  if (!cards.length) return {error:noEvidence};
+  const order={priority:0, review:1, observed:2};
+  cards.sort((a,b)=>order[a.level]-order[b.level]);
+  const labels={priority:'Priority',review:'Review',observed:'Observed'};
+  const source=(s.samples?'Synthetic example · ':'')+(s.format===null?'Manual only':s.format?'Journal JSON lines':'Text excerpt');
+  const limits='One input only. Log freshness, charging and installation safety remain unverified. Review this summary before sharing.';
+  const markdown=['## Trona Doctor 0.1.0',source,manual.length?'Owner observations — '+manual.join(' · '):'',
+    ...cards.map(c=>'- **'+labels[c.level]+' · '+c.title+'** — '+c.detail+' '+c.action),limits].filter(Boolean).join('\n\n');
+  return {cards,source,limits,manual,markdown};
+}
+</script>
+<script id="ui">
+"use strict";
+const byId=id=>document.getElementById(id);
+const input=byId('log'), picker=byId('file'), output=byId('output');
+const choices=Array.from(document.querySelectorAll('select'));
+let generation=0;
+
+function resetReport() {
+  generation++;
+  byId('report').hidden=true;
+  byId('empty').hidden=false;
+  byId('pending').textContent='Waiting for input';
+  byId('share').open=false;
+  byId('flash').textContent='';
+  byId('error').hidden=true;
+  byId('findings').replaceChildren();
+  byId('totals').replaceChildren();
+  for (const id of ['source','owner','limits','fileName']) byId(id).textContent='';
+  output.value='';
+}
+function clearAll() {
+  resetReport();
+  input.value='';
+  picker.value='';
+  for (const select of choices) select.value='';
+  byId('manual').open=false;
+}
+function fail(message) {
+  resetReport();
+  byId('pending').textContent='Check input';
+  byId('error').textContent=message;
+  byId('error').hidden=false;
+}
+function element(tag, value, style='') {
+  const node=document.createElement(tag);
+  node.className=style;
+  node.textContent=value;
+  return node;
+}
+function show() {
+  resetReport();
+  const options=Object.fromEntries(choices.map(c=>[c.id,c.value]));
+  let result;
+  try { result=analyse(input.value,options); }
+  catch { fail('Unable to read this input. Try a short single-boot excerpt.'); return; }
+  if (result.error) { fail(result.error); return; }
+  byId('empty').hidden=true;
+  byId('report').hidden=false;
+  byId('pending').textContent=result.cards.length===1?'1 finding':result.cards.length+' findings';
+  byId('source').textContent=result.source;
+  byId('owner').hidden=!result.manual.length;
+  byId('owner').textContent=result.manual.length?'Owner observations — '+result.manual.join(' · '):'';
+  const labels={priority:'Priority',review:'Review',observed:'Observed'};
+  for (const [level,label] of Object.entries(labels)) {
+    const n=result.cards.filter(item=>item.level===level).length;
+    if (n) byId('totals').append(element('span',n+' '+label,'count '+level));
+  }
+  for (const card of result.cards) {
+    const entry=element('article','','finding '+card.level);
+    const head=element('div','','findings-head');
+    head.append(element('span',labels[card.level],'tag'),element('h3',card.title));
+    entry.append(head,element('p',card.detail),element('p',card.action));
+    byId('findings').append(entry);
+  }
+  byId('limits').textContent=result.limits;
+  output.value=result.markdown;
+  const panel=byId('results');
+  panel.focus({preventScroll:true});
+  if (matchMedia('(max-width: 850px)').matches || panel.getBoundingClientRect().top<0) {
+    panel.scrollIntoView({block:'start'});
+  }
+}
+
+input.addEventListener('input',resetReport);
+for (const select of choices) select.addEventListener('change',resetReport);
+byId('clear').addEventListener('click',()=>{ clearAll(); input.focus(); });
+byId('run').addEventListener('click',show);
+for (const id of ['linux','android']) byId(id).addEventListener('click',()=>{
+  clearAll();
+  input.value=samples[id];
+  show();
+});
+byId('choose').addEventListener('click',()=>picker.click());
+picker.addEventListener('change',async()=>{
+  const file=picker.files[0];
+  picker.value='';
+  if (!file) return;
+  clearAll();
+  const ticket=generation;
+  if (file.size>LIMIT) { fail(sizeError); return; }
+  byId('fileName').textContent='Reading locally…';
+  try {
+    const bytes=await file.arrayBuffer();
+    if (ticket!==generation) return;
+    const value=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+    if (!value.trim() || value.includes('\x00')) { fail(inputError); return; }
+    input.value=value;
+    byId('fileName').textContent='File loaded locally. Review the text and analyse when ready.';
+  } catch {
+    if (ticket===generation) fail('Could not read the file. Choose a UTF-8 text export.');
+  }
+});
+byId('copy').addEventListener('click',async()=>{
+  if (!output.value || byId('report').hidden) return;
+  const ticket=generation;
+  try {
+    await navigator.clipboard.writeText(output.value);
+    if (ticket===generation) byId('flash').textContent='Summary copied. Nothing was posted.';
+  } catch {
+    if (ticket!==generation) return;
+    output.focus();
+    output.select();
+    byId('flash').textContent='Automatic copy is unavailable. Use your device’s Copy action on the selected summary.';
+  }
+});
+window.addEventListener('pagehide',clearAll);
+window.addEventListener('pageshow',clearAll);
+clearAll();
+</script>
+</body>
+</html>

@@ -6,6 +6,8 @@ This guide helps interpret observations from a tablet you already maintain. Use 
 
 **Start with power.** If the battery supply is missing, charge is off or capacity is falling while plugged in, end the experiment while normal shutdown is still possible. Read the [1441 investigation](battery.md). A working USB debugging connection tells you nothing about battery current.
 
+For a guided check, open [Trona Doctor](doctor.md) locally and pick a symptom or supply an existing excerpt from one boot.
+
 ## Match the symptom
 
 | What you see | Most useful comparison | What happened here |

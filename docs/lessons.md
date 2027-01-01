@@ -39,4 +39,4 @@ The owner could distinguish a blink, a beep, a normal shutdown, a forced restart
 
 For a new study, we would write the cable-free and card-free acceptance tests first. We would also keep one direct-boot reference, compare the final packed inputs with the files actually mounted, and prepare evidence collection before the first risky boot. One reusable test harness would reduce the number of hand-edited variants.
 
-The most useful automation would check those comparisons offline and report missing evidence without uploading identifiers. It should never declare a tablet safe to flash merely because the model name matches.
+[Trona Doctor](doctor.md) now checks selected log markers and reports missing evidence offline. It cannot verify the files behind a mount, determine the actual battery current or establish that a tablet is safe to flash.

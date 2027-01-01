@@ -10,6 +10,8 @@ We welcome results from other Trona owners, especially evidence that disagrees w
 
 ## Share a summary
 
+[Trona Doctor](docs/doctor.md) can prepare an optional Markdown summary offline. Review it before posting and remove any measurements or categories you prefer to keep private. Leave synthetic examples out of hardware reports.
+
 Use the [observation template](.github/ISSUE_TEMPLATE/observation.md) in a [new issue](https://github.com/rolseley/trona-dual-boot/issues/new/choose). Report only what you already know. Mark other fields unknown. Separate what you saw, what a log measured and what you think explains it.
 
 **Everything posted in a public issue may be copied.** Omit serials, full product identifiers, boot IDs, UUIDs, addresses, account names, networks, local paths and precise timestamps. Use relative seconds and labels such as “boot A” and “boot B”. For the battery family, share only a known four-character prefix if comfortable.
@@ -18,4 +20,4 @@ Keep raw logs, complete command lines, device trees, private backups, photograph
 
 ## Scope of this repository
 
-This is a research archive. It contains original explanations, selected measurements and an observation form. It does not redistribute the upstream operating systems, their artwork or any tablet-specific package. The [overview](README.md#credits) links to the original projects.
+This research archive contains original explanations, selected measurements, an offline diagnostic tool and an observation form. It does not redistribute the upstream operating systems, their artwork or any tablet-specific package. The [overview](README.md#credits) links to the original projects.
