@@ -2,6 +2,9 @@
 
 [Overview](../README.md) · [Architecture](architecture.md) · [Research diary](lessons.md)
 
+> [!CAUTION]
+> **These boot tests predate a startup failure after inactivity.** Charging remains unverified. Please do not install this setup or run hardware experiments. [Current status and evidence](https://github.com/rolseley/trona-dual-boot/issues/1)
+
 We used a 32 GB Amazon Fire HD 10 (2021, KFTRWI, codename `trona`) with Omarchy already installed, TWRP 3.7.0_9-0 and an unofficial LineageOS 18.1 build for Android 11. The Android userspace identified itself as `18.1-20261024-UNOFFICIAL-trona`. All results below come from that one tablet or from explicitly labelled host tests. No second hardware variant has been validated.
 
 **Evidence rule.** A selection on screen shows that the menu ran. A successful load shows that the loader accepted a payload. We required a fresh target kernel trace for kernel entry, a distinct userspace marker for init, and an interactive screen or other direct observation for a usable desktop. We kept boot identifiers private and checked them locally to avoid mixing runs.

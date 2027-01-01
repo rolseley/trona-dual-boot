@@ -2,6 +2,9 @@
 
 [Overview](../README.md) · [Measurements](results.md) · [Report a finding](../CONTRIBUTING.md)
 
+> [!CAUTION]
+> **Hardware testing is paused.** Please do not install this setup or repeat a failure. Our `1441` tablet began flashing the Amazon logo every 8–10 seconds on a charger after a period of inactivity. The cause remains unknown. [Follow the investigation](https://github.com/rolseley/trona-dual-boot/issues/1).
+
 This guide helps interpret observations from a tablet you already maintain. Use existing evidence. There is no need to recreate a crash, discharge a battery or change a partition to contribute.
 
 **Start with power.** If the battery supply is missing, charge is off or capacity is falling while plugged in, end the experiment while normal shutdown is still possible. Read the [1441 investigation](battery.md). A working USB debugging connection tells you nothing about battery current.

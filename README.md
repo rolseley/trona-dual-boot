@@ -1,12 +1,17 @@
 # Trona dual boot
 
-**Omarchy and LineageOS 18.1 on one Amazon Fire HD 10 (2021).** On a 32 GB KFTRWI, we powered on without USB or a microSD card, saw the Amazon splash, and chose either operating system with the tablet's buttons. A normal restart brought the menu back. Volume Down during startup still opened TWRP.
+> [!CAUTION]
+> **Do not install this dual-boot setup or run hardware experiments until further notice.** We have paused installation work and live testing. The public tools remain available for offline research on a computer.
+>
+> Our Fire HD 10 (2021, KFTRWI, `1441` variant) could no longer stay on during startup after a period of inactivity. [Another 1441 owner reported a flat battery under Linux](https://github.com/Cesarus85/omarchy-amazon-fire-hd10/issues/4#issuecomment-8265563304). **Connecting a charger does not establish that the battery is charging.** We have no current battery measurement on our tablet and cannot confirm a common cause.
+>
+> [Follow the investigation](https://github.com/rolseley/trona-dual-boot/issues/1) · [Read the battery evidence](docs/battery.md)
+
+**Earlier results on one 32 GB tablet.** We powered on without USB or a microSD card, saw the Amazon splash, and chose either Omarchy or LineageOS 18.1 with the tablet's buttons. A normal restart brought the menu back. Volume Down during startup still opened TWRP.
 
 This is unofficial research from **one tablet**. The public tools run on a computer. There is no live installer, ROM, boot image or flashing procedure here.
 
 > [!WARNING]
-> **A connected cable can hide a discharging tablet.** On our `1441` variant, Omarchy logged `charge=off` with a 5 V / 3 A source. [Another owner reported a flat battery](https://github.com/Cesarus85/omarchy-amazon-fire-hd10/issues/4#issuecomment-8265563304). Linux charging remains unresolved. [Read the battery findings](docs/battery.md) before considering experiments.
->
 > Android ran with permissive SELinux and unencrypted data. Keep personal accounts and sensitive data off this build. Ordinary system updates could break the shared boot path. A full storage restore has not been tested.
 
 ## Trona Rescue

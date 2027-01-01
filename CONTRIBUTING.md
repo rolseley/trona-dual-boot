@@ -1,10 +1,10 @@
 # Contributing observations
 
-We welcome results from other Trona owners, especially evidence that disagrees with this report. A useful observation can come from an existing Linux installation. You do not need to install dual boot or repeat a failure.
+**Please share existing observations only.** We have [paused hardware testing](https://github.com/rolseley/trona-dual-boot/issues/1) after a startup failure. Do not install dual boot, run new tests or repeat a failure to contribute.
 
 ## Three useful comparisons
 
-1. **Charging.** Does Linux expose a battery supply and report charging? Is there a measured battery current or a capacity trend? Include units and the meaning of the sign if known. Stop early if charging is uncertain.
+1. **Charging.** Did Linux expose a battery supply and report charging? Do you already have a measured battery current or a capacity trend? Include units and the meaning of the sign if known.
 2. **USB-dependent login.** Does an existing journal show when the desktop service started and when a real Wayland session opened? A charger and a computer provide different evidence.
 3. **Hardware handoff.** Does a working direct boot expose a hardware property that a failing menu boot lacks? Property names and presence or absence are enough. Keep values private.
 

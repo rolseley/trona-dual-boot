@@ -2,16 +2,22 @@
 
 [Overview](../README.md) · [USB desktop results](results.md#omarchy-and-the-usb-host) · [Report an observation](../CONTRIBUTING.md)
 
-> [!WARNING]
-> **Linux charging remains unresolved on our 1441 unit.** A second owner reported a tablet that drained and stopped booting. If charge status is unknown or falling, stop the experiment while you still have power for a normal shutdown. Do not rely on a cable, a desktop battery icon or a single percentage reading.
+> [!CAUTION]
+> **Do not install this setup or run hardware experiments until further notice.** Linux charging remains unresolved on our `1441` unit. A connected cable, a desktop icon or a single percentage reading cannot establish that the battery is charging. [Follow the investigation](https://github.com/rolseley/trona-dual-boot/issues/1).
 
-## Three different observations
+## Startup failure after inactivity
+
+The tablet went unused after the successful dual-boot tests. On the first attempt to use it again, TWRP appeared briefly twice without a visible battery indicator. The screen went black. The dual-boot menu also appeared, then the tablet went dark again. With a charger connected, the Amazon logo flashed for a fraction of a second every 8–10 seconds.
+
+We have no voltage or battery-current reading from this incident. We cannot confirm whether the tablet stayed fully powered off during storage, whether the battery discharged deeply, or whether the two owners encountered the same fault. The older Linux journal below predates the failure.
+
+## Earlier evidence and independent report
 
 | Evidence source | Observation | Limit |
 | --- | --- | --- |
 | Our Omarchy journal | At 108.164 s the source advertised 5 V / 3 A. The selected input limit was 1.5 A and the log said `charge=off`. The battery module repeatedly failed. | No direct battery-current measurement on this run. The advertised source current and the input limit do not measure current entering the cell. |
 | Our LineageOS tests | Android initially shut down seconds after USB removal. Correcting which vendor file early init actually mounted restored the gauge service and unplugged operation. | This establishes a working Android boot on battery. It leaves Linux charging, gauge accuracy and off-state charging open. |
-| [Independent owner's report](https://github.com/Cesarus85/omarchy-amazon-fire-hd10/issues/4#issuecomment-8265563304) | A different 1441 unit lacked BAT0 and reported zero battery current on a wall charger. The owner reported deep discharge. | We did not repeat the deep-discharge experiment. No recovery procedure is established here. |
+| [Independent owner's report](https://github.com/Cesarus85/omarchy-amazon-fire-hd10/issues/4#issuecomment-8265563304) | A different 1441 unit lacked BAT0 and reported zero battery current on a wall charger. The owner reported deep discharge. | We have no comparable measurement for our startup failure or verified recovery procedure. |
 
 ## Comparing the profiles
 
@@ -29,7 +35,7 @@ The [Linux driver's board check](https://github.com/Cesarus85/omarchy-amazon-fir
 ## What would help
 
 - A visible warning when battery telemetry is absent or charging is disabled, even if a desktop session never opens.
-- Reports from owners who already have measurements, separating source capability, charge state, current direction and the trend over time. Give the units and the driver's sign convention if known.
+- Existing measurements that distinguish source capability, charge state, current direction and the trend over time. Give the units and the driver's sign convention if known. Please do not run new tests.
 - A maintainer review of the correct 1441 data and protection policy before changing support. A profile mismatch alone does not establish which charging parameters are safe.
 
 Do not spoof a pack ID, force charging, substitute a different pack's profile or drain a tablet to reproduce this issue. The serial-login workaround affects the desktop only. No off-state charging behaviour or flat-battery revival method has been verified here.
